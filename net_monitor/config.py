@@ -24,6 +24,7 @@ class Config:
     interval_seconds: float
     timeout_seconds: float
     cycle_seconds: float
+    history_hours: float
     good_ms: int
     warn_ms: int
     verify_tls: bool
@@ -43,6 +44,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "interval_seconds": 3,
     "timeout_seconds": 5,
     "cycle_seconds": 2,
+    "history_hours": 2,
     "good_ms": 150,
     "warn_ms": 400,
     "verify_tls": True,
@@ -109,6 +111,7 @@ def _build_config(data: dict[str, Any]) -> Config:
         interval_seconds=_parse_number(data, "interval_seconds", 0.2),
         timeout_seconds=_parse_number(data, "timeout_seconds", 0.5),
         cycle_seconds=_parse_number(data, "cycle_seconds", 0.5),
+        history_hours=_parse_number(data, "history_hours", 0.1),
         good_ms=good_ms,
         warn_ms=warn_ms,
         verify_tls=_parse_bool(data, "verify_tls"),

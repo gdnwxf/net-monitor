@@ -20,13 +20,13 @@ uv sync
 uv run python -m net_monitor
 ```
 
-Windows 可直接双击 `run.bat`，或在项目目录执行同样的命令。首次启动若项目根目录没有 `config.json`，会按默认值自动生成。
+Windows 可直接双击 `run.bat`，或在项目目录执行同样的命令。仓库不跟踪个人配置 `config.json`，首次启动若文件不存在，会按默认值自动生成；也可以先复制模板：`cp config.json.example config.json`（Windows：`copy config.json.example config.json`）。
 
 > 在 WSL 与 Windows 之间不要共用 `.venv`：`uv sync` 会按当前平台重建虚拟环境，建议在准备运行程序的那一侧执行安装。
 
 ## 配置
 
-配置文件默认位于项目根目录的 `config.json`，也可通过环境变量 `NET_MONITOR_CONFIG` 指定其他路径。修改后从托盘菜单或悬浮窗右键菜单选择「重载配置」即可生效，无需重启。
+配置文件默认位于项目根目录的 `config.json`（已被 `.gitignore` 忽略），仓库中的 `config.json.example` 是可提交的配置模板；也可通过环境变量 `NET_MONITOR_CONFIG` 指定其他路径。修改后从托盘菜单或悬浮窗右键菜单选择「重载配置」即可生效，无需重启。
 
 | 配置项 | 默认值 | 说明 |
 |--------|--------|------|

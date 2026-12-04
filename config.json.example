@@ -1,0 +1,25 @@
+{
+  "interval_seconds": 3,
+  "timeout_seconds": 5,
+  "cycle_seconds": 2,
+  "good_ms": 150,
+  "warn_ms": 400,
+  "verify_tls": true,
+  "trust_env": true,
+  "always_on_top": true,
+  "opacity": 0.94,
+  "targets": [
+    {
+      "name": "内网",
+      "url": "https://xxxx.com"
+    },
+    {
+      "name": "外网",
+      "url": "https://www.google.com.hk/"
+    },
+    {
+      "name": "跳板机",
+      "url": "https://xxxx.com/user/login"
+    }
+  ]
+}

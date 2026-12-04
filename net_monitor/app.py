@@ -7,6 +7,7 @@ from PySide6.QtGui import QColor, QDesktopServices, QFont, QIcon, QPainter, QPix
 from PySide6.QtWidgets import QApplication, QMenu, QMessageBox, QSystemTrayIcon
 
 from .config import ConfigError, load_config
+from .history import HistoryStore
 from .probe import ProbeResult
 from .service import MonitorService
 from .status import UNKNOWN, format_latency, overall_color
@@ -34,6 +35,8 @@ class NetMonitorApp(QObject):
         self._config, self._config_path = load_config()
         self._results: list[ProbeResult] = []
         self._hide_hint_shown = False
+        self._history = HistoryStore(self._config_path.with_name("history.db"))
+        self._history.prune(self._config.history_hours)
 
         self.window = FloatingWindow(self._config)
         self.window.close_requested.connect(self._hide_window)
@@ -59,7 +62,7 @@ class NetMonitorApp(QObject):
             self._tray.activated.connect(self._on_tray_activated)
             self._tray.show()
 
-        self._service = MonitorService(self._config)
+        self._service = MonitorService(self._config, self._history)
         self._service.results_ready.connect(self._on_results)
         self._service.start()
         self.window.show()
@@ -124,11 +127,12 @@ class NetMonitorApp(QObject):
             return
         self._config = config
         self._config_path = path
+        self._history.prune(config.history_hours)
         self._service.results_ready.disconnect(self._on_results)
         self._service.stop()
         self.window.apply_config(config)
         self._results = []
-        self._service = MonitorService(config)
+        self._service = MonitorService(config, self._history)
         self._service.results_ready.connect(self._on_results)
         self._service.start()
         if self._tray is not None:
@@ -137,6 +141,7 @@ class NetMonitorApp(QObject):
 
     def quit(self) -> None:
         self._service.stop()
+        self._history.close()
         if self._tray is not None:
             self._tray.hide()
         self._app.quit()

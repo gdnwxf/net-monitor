@@ -47,6 +47,11 @@ STYLESHEET = """
     font-size: 12px;
     font-weight: 600;
 }
+#rowRoute {
+    color: #6e7681;
+    font-size: 10px;
+    padding-left: 16px;
+}
 QPushButton#iconButton {
     color: #8b949e;
     border: none;
@@ -98,9 +103,13 @@ class TargetRow(QWidget):
         self._target = target
         self._config = config
 
-        layout = QHBoxLayout(self)
-        layout.setContentsMargins(2, 3, 2, 3)
-        layout.setSpacing(8)
+        root = QVBoxLayout(self)
+        root.setContentsMargins(2, 3, 2, 3)
+        root.setSpacing(0)
+
+        top = QHBoxLayout()
+        top.setContentsMargins(0, 0, 0, 0)
+        top.setSpacing(8)
 
         self._dot = make_dot()
         name = QLabel(target.name)
@@ -110,10 +119,15 @@ class TargetRow(QWidget):
         self._value.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         self._value.setMinimumWidth(96)
 
-        layout.addWidget(self._dot)
-        layout.addWidget(name)
-        layout.addStretch(1)
-        layout.addWidget(self._value)
+        top.addWidget(self._dot)
+        top.addWidget(name)
+        top.addStretch(1)
+        top.addWidget(self._value)
+        root.addLayout(top)
+
+        self._route = QLabel("—")
+        self._route.setObjectName("rowRoute")
+        root.addWidget(self._route)
 
         self.update_result(None)
 
@@ -122,8 +136,15 @@ class TargetRow(QWidget):
         self._dot.setStyleSheet(dot_style(color))
         self._value.setText(format_latency(result))
         self._value.setStyleSheet(f"color: {color};")
+        route = result.route if result is not None else None
+        route_text = route or "—"
+        metrics = self._route.fontMetrics()
+        self._route.setText(
+            metrics.elidedText(route_text, Qt.TextElideMode.ElideRight, EXPANDED_WIDTH - 60)
+        )
         detail = "等待检测" if result is None else result.detail
-        self.setToolTip(f"{self._target.url}\n{detail}")
+        route_line = f"\n线路：{route}" if route else ""
+        self.setToolTip(f"{self._target.url}\n{detail}{route_line}")
 
 
 class FloatingWindow(QWidget):
@@ -289,7 +310,9 @@ class FloatingWindow(QWidget):
         self._compact_value.setText(format_compact(result))
         self._compact_value.setStyleSheet(f"color: {color};")
         detail = "等待检测" if result is None else result.detail
-        self.setToolTip(f"{target.url}\n{detail}")
+        route = result.route if result is not None else None
+        route_line = f"\n线路：{route}" if route else ""
+        self.setToolTip(f"{target.url}\n{detail}{route_line}")
 
     def _cycle_compact(self) -> None:
         if self._collapsed:

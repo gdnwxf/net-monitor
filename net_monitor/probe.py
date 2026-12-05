@@ -3,12 +3,14 @@ from __future__ import annotations
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from urllib.parse import urlsplit
 
 import requests
 import urllib3
 from urllib3.exceptions import InsecureRequestWarning
 
 from .config import Config, Target
+from .route import route_for
 
 
 @dataclass(frozen=True)
@@ -18,6 +20,7 @@ class ProbeResult:
     ok: bool
     latency_ms: float | None
     detail: str
+    route: str | None = None
 
 
 def _describe_error(exc: requests.RequestException) -> str:
@@ -38,6 +41,7 @@ def _describe_error(exc: requests.RequestException) -> str:
 def probe_target(target: Target, config: Config) -> ProbeResult:
     """请求目标地址，返回首个响应到达前的耗时（毫秒）。"""
     started = time.perf_counter()
+    host = urlsplit(target.url).hostname or ""
     try:
         with requests.Session() as session:
             session.trust_env = config.trust_env
@@ -51,6 +55,8 @@ def probe_target(target: Target, config: Config) -> ProbeResult:
             )
             latency_ms = (time.perf_counter() - started) * 1000
             detail = f"HTTP {response.status_code}"
+            # 连接仍在该目标上保持打开，此时查询才能命中本轮的真实线路。
+            route = route_for(host)
             response.close()
     except requests.RequestException as exc:
         return ProbeResult(
@@ -66,6 +72,7 @@ def probe_target(target: Target, config: Config) -> ProbeResult:
         ok=True,
         latency_ms=latency_ms,
         detail=detail,
+        route=route,
     )
 
 

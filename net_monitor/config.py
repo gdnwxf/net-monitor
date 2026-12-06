@@ -32,6 +32,9 @@ class Config:
     trust_env: bool
     always_on_top: bool
     opacity: float
+    mihomo_socket: str
+    mihomo_api: str
+    mihomo_secret: str
     targets: tuple[Target, ...]
 
 
@@ -52,6 +55,11 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "trust_env": True,
     "always_on_top": True,
     "opacity": 0.94,
+    # mihomo API 通道，仅 Windows 之外生效（Windows 使用 Verge 默认命名管道）。
+    # 留空则自动探测 Clash Verge Rev 的 external-controller-unix，TCP 通道不启用。
+    "mihomo_socket": "",
+    "mihomo_api": "",
+    "mihomo_secret": "",
     "targets": DEFAULT_TARGETS,
 }
 
@@ -85,6 +93,20 @@ def _parse_bool(data: dict[str, Any], key: str) -> bool:
     if not isinstance(value, bool):
         raise ConfigError(f"`{key}` 必须是 true 或 false")
     return value
+
+
+def _parse_text(data: dict[str, Any], key: str) -> str:
+    value = data[key]
+    if not isinstance(value, str):
+        raise ConfigError(f"`{key}` 必须是字符串")
+    return value.strip()
+
+
+def _parse_optional_url(data: dict[str, Any], key: str) -> str:
+    url = _parse_text(data, key)
+    if url and not url.startswith(("http://", "https://")):
+        raise ConfigError(f"`{key}` 留空或以 http:// 、https:// 开头")
+    return url
 
 
 def _parse_targets(raw: Any) -> tuple[Target, ...]:
@@ -126,6 +148,9 @@ def _build_config(data: dict[str, Any]) -> Config:
         trust_env=_parse_bool(data, "trust_env"),
         always_on_top=_parse_bool(data, "always_on_top"),
         opacity=opacity,
+        mihomo_socket=_parse_text(data, "mihomo_socket"),
+        mihomo_api=_parse_optional_url(data, "mihomo_api"),
+        mihomo_secret=_parse_text(data, "mihomo_secret"),
         targets=_parse_targets(data["targets"]),
     )
 

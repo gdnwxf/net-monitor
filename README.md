@@ -66,6 +66,9 @@ uv sync
 | `trust_env` | `true` | 是否读取系统代理环境变量 |
 | `always_on_top` | `true` | 悬浮窗是否置顶 |
 | `opacity` | `0.94` | 窗口不透明度，范围 0.2–1 |
+| `mihomo_socket` | `""` | mihomo API 的 unix socket 路径（macOS/Linux）；留空自动探测 Clash Verge Rev 的 `external-controller-unix` |
+| `mihomo_api` | `""` | mihomo API 的 TCP 地址（如 `http://127.0.0.1:9097`）；留空不启用 TCP 通道 |
+| `mihomo_secret` | `""` | TCP 通道的 API secret，无密钥留空 |
 | `targets` | 见上表 | 目标数组，每项含 `name`（唯一）与 `url`（http/https） |
 
 `targets` 示例：
@@ -95,7 +98,7 @@ uv sync
 
 时延为发出请求到收到响应头的耗时（毫秒），包含 DNS、TCP 与 TLS 握手时间，不读取响应体；任意 HTTP 状态码均视为「可达」，非 2xx 的具体状态码在悬停提示中展示。
 
-线路一栏在探测请求仍保持连接时，通过 Clash Verge 的 mihomo 命名管道查询该主机当前连接实际使用的链路；未运行 Clash Verge 或拿不到连接时显示「—」，不影响时延探测。
+线路一栏在探测请求仍保持连接时查询 mihomo 的 `/connections`，按主机匹配该连接实际使用的链路。Windows 走 Clash Verge 默认命名管道 `\\.\pipe\verge-mihomo`；macOS / Linux 走 `external-controller-unix`（留空 `mihomo_socket` 时自动探测 `/var/run/clash-verge-service/users/<uid>/verge-mihomo.sock` 与系统临时目录下的 `verge-mihomo.sock`），并可在配置 `mihomo_api` 后改用 TCP external-controller。未运行 Clash Verge 或拿不到连接时显示「—」，不影响时延探测。
 
 ## 验证
 

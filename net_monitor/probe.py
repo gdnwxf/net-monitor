@@ -56,7 +56,7 @@ def probe_target(target: Target, config: Config) -> ProbeResult:
             latency_ms = (time.perf_counter() - started) * 1000
             detail = f"HTTP {response.status_code}"
             # 连接仍在该目标上保持打开，此时查询才能命中本轮的真实线路。
-            route = route_for(host)
+            route = route_for(host, config)
             response.close()
     except requests.RequestException as exc:
         return ProbeResult(

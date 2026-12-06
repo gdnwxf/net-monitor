@@ -1,6 +1,6 @@
 [project]
 name = "net-monitor"
-version = "0.0.1"
+version = "0.0.2"
 description = "可配置的桌面网络时延监控悬浮窗"
 requires-python = ">=3.10"
 dependencies = [

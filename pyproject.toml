@@ -1,12 +1,15 @@
 [project]
 name = "net-monitor"
-version = "0.1.0"
+version = "0.0.1"
 description = "可配置的桌面网络时延监控悬浮窗"
 requires-python = ">=3.10"
 dependencies = [
     "PySide6-Essentials>=6.6",
     "requests>=2.31",
 ]
+
+[dependency-groups]
+dev = ["pyinstaller>=6.22"]
 
 [tool.uv]
 package = false

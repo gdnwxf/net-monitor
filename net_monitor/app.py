@@ -2,30 +2,18 @@ from __future__ import annotations
 
 import sys
 
-from PySide6.QtCore import QObject, Qt, QUrl
-from PySide6.QtGui import QColor, QDesktopServices, QFont, QIcon, QPainter, QPixmap
+from PySide6.QtCore import QObject, QUrl
+from PySide6.QtGui import QCursor, QDesktopServices
 from PySide6.QtWidgets import QApplication, QMenu, QMessageBox, QSystemTrayIcon
 
+from .compat import IS_MACOS, ui_font
 from .config import ConfigError, load_config
+from .icons import make_icon
 from .history import HistoryStore
 from .probe import ProbeResult
 from .service import MonitorService
 from .status import UNKNOWN, format_latency, overall_color
 from .ui import FloatingWindow
-
-
-def _make_icon(color: str) -> QIcon:
-    pixmap = QPixmap(64, 64)
-    pixmap.fill(Qt.GlobalColor.transparent)
-    painter = QPainter(pixmap)
-    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-    painter.setPen(Qt.PenStyle.NoPen)
-    painter.setBrush(QColor("#0d1117"))
-    painter.drawRoundedRect(0, 0, 64, 64, 16, 16)
-    painter.setBrush(QColor(color))
-    painter.drawEllipse(16, 16, 32, 32)
-    painter.end()
-    return QIcon(pixmap)
 
 
 class NetMonitorApp(QObject):
@@ -46,8 +34,9 @@ class NetMonitorApp(QObject):
         self.window.quit_requested.connect(self.quit)
 
         self._tray: QSystemTrayIcon | None = None
+        self._tray_menu: QMenu | None = None
         if QSystemTrayIcon.isSystemTrayAvailable():
-            self._tray = QSystemTrayIcon(_make_icon(UNKNOWN), self)
+            self._tray = QSystemTrayIcon(make_icon(UNKNOWN), self)
             self._tray.setToolTip("网络监控")
             self._tray_menu = QMenu()
             self._toggle_action = self._tray_menu.addAction("隐藏悬浮窗", self._toggle_window)
@@ -58,7 +47,9 @@ class NetMonitorApp(QObject):
             self._tray_menu.addSeparator()
             self._tray_menu.addAction("退出", self.quit)
             self._tray_menu.aboutToShow.connect(self._update_toggle_action)
-            self._tray.setContextMenu(self._tray_menu)
+            if not IS_MACOS:
+                # macOS 菜单栏图标不支持「左键切换 + 右键菜单」，改由 activated 弹出菜单。
+                self._tray.setContextMenu(self._tray_menu)
             self._tray.activated.connect(self._on_tray_activated)
             self._tray.show()
 
@@ -72,7 +63,7 @@ class NetMonitorApp(QObject):
         self.window.apply_results(results)
         if self._tray is None:
             return
-        self._tray.setIcon(_make_icon(overall_color(results, self._config)))
+        self._tray.setIcon(make_icon(overall_color(results, self._config)))
         lines = ["网络监控"]
         lines.extend(f"{result.name}  {format_latency(result)}" for result in results)
         self._tray.setToolTip("\n".join(lines))
@@ -110,6 +101,19 @@ class NetMonitorApp(QObject):
             )
 
     def _on_tray_activated(self, reason: QSystemTrayIcon.ActivationReason) -> None:
+        if IS_MACOS:
+            if (
+                reason
+                in (
+                    QSystemTrayIcon.ActivationReason.Trigger,
+                    QSystemTrayIcon.ActivationReason.DoubleClick,
+                    QSystemTrayIcon.ActivationReason.Context,
+                )
+                and self._tray_menu is not None
+            ):
+                self._update_toggle_action()
+                self._tray_menu.exec(QCursor.pos())
+            return
         if reason in (
             QSystemTrayIcon.ActivationReason.Trigger,
             QSystemTrayIcon.ActivationReason.DoubleClick,
@@ -136,7 +140,7 @@ class NetMonitorApp(QObject):
         self._service.results_ready.connect(self._on_results)
         self._service.start()
         if self._tray is not None:
-            self._tray.setIcon(_make_icon(UNKNOWN))
+            self._tray.setIcon(make_icon(UNKNOWN))
             self._tray.setToolTip("网络监控\n检测中…")
 
     def quit(self) -> None:
@@ -152,7 +156,8 @@ def main() -> int:
     app.setApplicationName("网络监控")
     app.setApplicationDisplayName("网络监控")
     app.setQuitOnLastWindowClosed(False)
-    app.setFont(QFont("Microsoft YaHei UI", 9))
+    app.setFont(ui_font())
+    app.setWindowIcon(make_icon(UNKNOWN))
     try:
         _controller = NetMonitorApp(app)
     except ConfigError as exc:

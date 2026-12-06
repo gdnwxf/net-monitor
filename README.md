@@ -24,6 +24,32 @@ Windows 可直接双击 `run.bat`，或在项目目录执行同样的命令。�
 
 > 在 WSL 与 Windows 之间不要共用 `.venv`：`uv sync` 会按当前平台重建虚拟环境，建议在准备运行程序的那一侧执行安装。
 
+### macOS
+
+macOS 使用同一份代码，无需额外依赖。当前解析的 PySide6 6.12.1 只提供 `macosx_14_0_universal2` wheel（同时包含 arm64 与 x86_64，但需要 macOS 14 及以上）：
+
+```bash
+cd net-monitor
+uv sync
+./run.sh
+```
+
+也可以在 Finder 中双击 `run.command`（首次复制到其他位置后若丢失执行权限，执行一次 `chmod +x run.sh run.command`）。macOS 上窗口为无边框普通窗口（非 NSPanel），因此应用失焦后仍保持显示；托盘对应菜单栏图标。
+
+### macOS 应用包
+
+需要不装 Python 也能双击运行的分发包时：
+
+```bash
+./packaging/build_macos.sh
+```
+
+脚本依次执行 `uv sync --group dev`（安装 PyInstaller）、生成 `build/net-monitor.icns`、编译 `dist/Net Monitor.app`，并输出 `dist/net-monitor-mac-<版本>-macos-<架构>.zip`。`<架构>` 取打包机架构（Apple Silicon 为 `arm64`），交叉架构需在对应机器上打包。
+
+应用包内运行时 `sys.frozen` 为真，配置与历史改写到 `~/Library/Application Support/net-monitor/`（`config.json`、`history.db`），不再写入应用包，否则每次重装/覆盖都会丢失配置；源码方式运行仍使用仓库根目录。
+
+生成的是未签名应用包，首次从网络下载启动时可能需在「系统设置 → 隐私与安全性」放行。
+
 ## 配置
 
 配置文件默认位于项目根目录的 `config.json`（已被 `.gitignore` 忽略），仓库中的 `config.json.example` 是可提交的配置模板；也可通过环境变量 `NET_MONITOR_CONFIG` 指定其他路径。修改后从托盘菜单或悬浮窗右键菜单选择「重载配置」即可生效，无需重启。
@@ -64,7 +90,7 @@ Windows 可直接双击 `run.bat`，或在项目目录执行同样的命令。�
 - **展开列表**：显示所有分类的最新时延、状态色与失败原因（悬停查看完整地址与结果）。
 - **折叠为单行**：按 `cycle_seconds` 循环显示每个分类的时延，双击窗口或点 `▼` 展开。
 - **拖动**：按住窗口任意空白处移动，位置会被记住。
-- **关闭到托盘**：点 `×` 隐藏到托盘；托盘图标颜色反映整体最差状态，左键单击切换显示/隐藏，右键菜单支持立即检测、重载配置、打开配置文件、退出。
+- **关闭到托盘**：点 `×` 隐藏到托盘；托盘图标颜色反映整体最差状态。Windows / Linux 左键单击切换显示/隐藏、右键弹出菜单；macOS 菜单栏图标点击直接弹出菜单，首项为「显示/隐藏悬浮窗」（菜单栏图标不支持左键切换 + 右键菜单的组合）。菜单支持立即检测、重载配置、打开配置文件、退出。
 - 显示/隐藏时保留最近一次结果，恢复显示会立即触发一次探测。
 
 时延为发出请求到收到响应头的耗时（毫秒），包含 DNS、TCP 与 TLS 握手时间，不读取响应体；任意 HTTP 状态码均视为「可达」，非 2xx 的具体状态码在悬停提示中展示。
@@ -81,3 +107,5 @@ uv run python -m compileall net_monitor
 2. **HTTPS 报证书错误**：内网自签证书可临时设置 `verify_tls: false`。
 3. **托盘图标不可见**：部分 Linux 桌面需要状态栏扩展；无托盘时关闭窗口将直接退出。
 4. **配置改了不生效**：确认修改的是「打开配置文件」指向的文件，然后执行「重载配置」。
+5. **macOS 下代理不生效**：`trust_env: true` 只读取 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_PROXY` 等环境变量，不读取「系统设置 → 网络 → 代理」；需要在启动前导出环境变量（例如写进 `~/.zshrc`，或临时 `HTTPS_PROXY=http://127.0.0.1:7890 ./run.sh`）。
+6. **macOS 全屏应用下看不到悬浮窗**：macOS 会把全屏应用放在独立 Space，普通浮动窗口不会跨 Space 显示；需要常驻时避免使用全屏，改用非全屏窗口。

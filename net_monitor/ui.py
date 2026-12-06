@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from .compat import floating_window_flags
 from .config import Config, Target
 from .probe import ProbeResult
 from .status import UNKNOWN, format_latency, overall_color, result_color
@@ -164,10 +165,7 @@ class FloatingWindow(QWidget):
         self._collapsed = False
         self._settings = QSettings("net-monitor", "net-monitor")
 
-        flags = Qt.WindowType.FramelessWindowHint | Qt.WindowType.Tool
-        if config.always_on_top:
-            flags |= Qt.WindowType.WindowStaysOnTopHint
-        self.setWindowFlags(flags)
+        self.setWindowFlags(floating_window_flags(config.always_on_top))
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setWindowOpacity(config.opacity)
         self.setWindowTitle("网络监控")
@@ -277,10 +275,7 @@ class FloatingWindow(QWidget):
     def apply_config(self, config: Config) -> None:
         self._config = config
         visible = self.isVisible()
-        flags = Qt.WindowType.FramelessWindowHint | Qt.WindowType.Tool
-        if config.always_on_top:
-            flags |= Qt.WindowType.WindowStaysOnTopHint
-        self.setWindowFlags(flags)
+        self.setWindowFlags(floating_window_flags(config.always_on_top))
         self.setWindowOpacity(config.opacity)
         self._title_label.setToolTip(self._title_tooltip())
         self._results.clear()

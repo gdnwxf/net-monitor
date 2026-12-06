@@ -4,3 +4,7 @@ __pycache__/
 config.json
 history.db*
 update-qh-*.md
+build/
+dist/
+*.icns
+.DS_Store

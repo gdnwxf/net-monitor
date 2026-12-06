@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -55,11 +56,18 @@ DEFAULT_CONFIG: dict[str, Any] = {
 }
 
 
+def default_config_dir() -> Path:
+    """默认配置目录：macOS 应用包内运行写用户目录，源码方式运行写仓库根目录。"""
+    if getattr(sys, "frozen", False) and sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support" / "net-monitor"
+    return Path(__file__).resolve().parent.parent
+
+
 def default_config_path() -> Path:
     override = os.environ.get("NET_MONITOR_CONFIG")
     if override:
         return Path(override).expanduser().resolve()
-    return Path(__file__).resolve().parent.parent / DEFAULT_CONFIG_NAME
+    return default_config_dir() / DEFAULT_CONFIG_NAME
 
 
 def _parse_number(data: dict[str, Any], key: str, minimum: float) -> float:

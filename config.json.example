@@ -12,15 +12,15 @@
   "targets": [
     {
       "name": "内网",
-      "url": "https://xxxx.com"
+      "url": "https://xxx.com"
     },
     {
       "name": "外网",
-      "url": "https://www.google.com.hk/"
+      "url": "https://www.xxx.com/"
     },
     {
       "name": "跳板机",
-      "url": "https://xxxx.com/user/login"
+      "url": "https://xxx.com/login"
     }
   ]
 }

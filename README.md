@@ -2,13 +2,13 @@
 
 可配置的桌面网络时延监控悬浮窗：按固定间隔探测多个地址，实时显示最新时延，支持折叠轮播、展开列表、托盘常驻。
 
-默认监控三个目标：
+默认监控三个目标（占位地址，首次启动生成的 `config.json` 需按实际环境改成本地内网、外网与跳板机地址）：
 
 | 分类 | 地址 |
 |------|------|
-| 内网 | `https://xxxx.com` |
-| 外网 | `https://www.google.com.hk/` |
-| 跳板机 | `https://xxxx.com/user/login` |
+| 内网 | `https://xxx.com` |
+| 外网 | `https://www.xxx.com/` |
+| 跳板机 | `https://xxx.com/login` |
 
 ## 环境与安装
 
@@ -73,7 +73,7 @@ uv sync
 ```json
 {
   "targets": [
-    {"name": "内网", "url": "https://xxxx.com"},
+    {"name": "内网", "url": "https://xxx.com"},
     {"name": "公司 VPN", "url": "https://vpn.example.com/"}
   ]
 }

@@ -36,9 +36,9 @@ class Config:
 
 
 DEFAULT_TARGETS: list[dict[str, str]] = [
-    {"name": "内网", "url": "https://xxxx.com"},
-    {"name": "外网", "url": "https://www.google.com.hk/"},
-    {"name": "跳板机", "url": "https://xxxx.com/user/login"},
+    {"name": "内网", "url": "https://xxx.com"},
+    {"name": "外网", "url": "https://www.xxx.com/"},
+    {"name": "跳板机", "url": "https://xxx.com/login"},
 ]
 
 DEFAULT_CONFIG: dict[str, Any] = {
